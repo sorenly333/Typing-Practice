@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Practice</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: linear-gradient(to bottom, #a8edea, #fed6e3);
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            overflow: auto;
+        }
+
+        h1 {
+            color: #d81b60;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        #word {
+            font-size: 3em;
+            margin: 20px;
+            color: #4a148c;
+            padding: 20px 40px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="text"] {
+            padding: 15px;
+            font-size: 1.5em;
+            width: 300px;
+            border-radius: 10px;
+            border: 2px solid #880e4f;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            background-color: #8e24aa;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #4a148c;
+            transform: scale(1.05);
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 1.5em;
+            height: 40px;
+            font-weight: bold;
+        }
+
+        #counters {
+            margin-top: 15px;
+            font-size: 1.2em;
+            color: #4a148c;
+        }
+
+        /* Hidden admin section */
+        #adminSection {
+            display: none;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        #adminSection input[type="text"] {
+            width: 200px;
+            margin-right: 10px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #880e4f;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #8e24aa;
+            color: white;
+        }
+
+        .editBtn,
+        .deleteBtn {
+            background-color: #d81b60;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            margin: 2px;
+        }
+
+        .editBtn:hover,
+        .deleteBtn:hover {
+            background-color: #4a148c;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Typing Practice</h1>
+    <div id="word">computer</div>
+    <input type="text" id="inputWord" placeholder="Type the word here" autofocus>
+    <button onclick="checkWord()">Check</button>
+    <div id="feedback"></div>
+    <div id="counters">
+        ✅ Correct: <span id="correctCount">0</span> |
+        ❌ Incorrect: <span id="incorrectCount">0</span>
+    </div>
+
+    <!-- Hidden Admin Section -->
+    <div id="adminSection">
+        <h3>Admin: Manage Words</h3>
+        <input type="text" id="newWord" placeholder="Enter new word">
+        <button onclick="addNewWord()">Add Word</button>
+        <p id="adminMessage"></p>
+        <table id="wordTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Word</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Include canvas-confetti library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        // Load words from localStorage or default
+        let words = JSON.parse(localStorage.getItem('typingWords')) || ["computer"];
+        let currentWord = words[Math.floor(Math.random() * words.length)];
+
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        const wordElement = document.getElementById('word');
+        const input = document.getElementById('inputWord');
+        const feedback = document.getElementById('feedback');
+        const correctCountEl = document.getElementById('correctCount');
+        const incorrectCountEl = document.getElementById('incorrectCount');
+
+        const adminSection = document.getElementById('adminSection');
+        const adminMessage = document.getElementById('adminMessage');
+        const newWordInput = document.getElementById('newWord');
+        const wordTableBody = document.querySelector("#wordTable tbody");
+
+        function showWord() {
+            wordElement.textContent = currentWord;
+        }
+
+        function showMilestoneMessage(count) {
+            feedback.textContent = `🎉 Yay! You got ${count} correct! 🎉`;
+            feedback.style.color = "#ff6f00";
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function checkWord() {
+            const typed = input.value.trim();
+            if (typed.toLowerCase() === currentWord.toLowerCase()) {
+                correctCount++;
+                correctCountEl.textContent = correctCount;
+                input.value = "";
+
+                if (correctCount % 5 === 0) {
+                    showMilestoneMessage(correctCount);
+                } else {
+                    feedback.textContent = "✅ Great job!";
+                    feedback.style.color = "green";
+                }
+
+                currentWord = words[Math.floor(Math.random() * words.length)];
+                showWord();
+            } else {
+                incorrectCount++;
+                incorrectCountEl.textContent = incorrectCount;
+                feedback.textContent = "❌ Try again!";
+                feedback.style.color = "red";
+                input.value = "";
+                input.focus();
+            }
+        }
+
+        // Add new word
+        function addNewWord() {
+            const newWord = newWordInput.value.trim();
+            if (newWord === "") {
+                adminMessage.textContent = "❌ Please enter a word!";
+                adminMessage.style.color = "red";
+                return;
+            }
+            words.push(newWord);
+            localStorage.setItem('typingWords', JSON.stringify(words));
+            adminMessage.textContent = `✅ Word "${newWord}" added!`;
+            adminMessage.style.color = "green";
+            newWordInput.value = "";
+            renderWordTable();
+        }
+
+        // Render table of words
+        function renderWordTable() {
+            wordTableBody.innerHTML = "";
+            words.forEach((word, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${word}</td>
+          <td>
+            <button class="editBtn" onclick="editWord(${index})">Edit</button>
+            <button class="deleteBtn" onclick="deleteWord(${index})">Delete</button>
+          </td>
+        `;
+                wordTableBody.appendChild(row);
+            });
+        }
+
+        // Edit word
+        function editWord(index) {
+            const newWord = prompt("Edit the word:", words[index]);
+            if (newWord && newWord.trim() !== "") {
+                words[index] = newWord.trim();
+                localStorage.setItem('typingWords', JSON.stringify(words));
+                renderWordTable();
+            }
+        }
+
+        // Delete word
+        function deleteWord(index) {
+            if (confirm(`Are you sure you want to delete "${words[index]}"?`)) {
+                words.splice(index, 1);
+                localStorage.setItem('typingWords', JSON.stringify(words));
+                renderWordTable();
+            }
+        }
+
+        // Reveal admin section with Ctrl+Shift+A
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                adminSection.style.display = adminSection.style.display === "none" ? "block" : "none";
+                renderWordTable();
+            }
+        });
+
+        // Allow Enter key in admin input
+        newWordInput.addEventListener('keydown', function (event) {
+            if (event.key === "Enter") addNewWord();
+        });
+
+        input.addEventListener('keydown', function (event) {
+            if (event.key === "Enter") checkWord();
+        });
+
+        showWord(); // Initial display
+    </script>
+</body>
+
+</html>
